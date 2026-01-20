@@ -1,0 +1,5 @@
+# Ignore plugins from Wordpress docker setup
+hello.php
+akismet/
+hello-dolly/
+jetpack/
