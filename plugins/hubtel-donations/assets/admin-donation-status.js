@@ -82,6 +82,11 @@
                         // Show technical details section
                         if (result.technical_details) {
                             technicalDetailsContainer.show();
+                            
+                            // Hide the "no details" message and show the actual content
+                            $('#hubtel-no-details').hide();
+                            requestDetails.show().prev('h4').show();
+                            responseDetails.show().prev('h4').show();
 
                             // Format and display request details
                             const reqDetails = result.technical_details.request;
@@ -99,7 +104,7 @@
                             resText += 'Response Body:\n';
                             resText += JSON.stringify(resDetails.body, null, 2);
                             responseDetails.text(resText);
-                            
+
                             // Update the last check info box if it exists, or create it
                             const lastCheckInfo = $('#hubtel-last-check-info');
                             if (lastCheckInfo.length === 0 && result.data) {
@@ -111,7 +116,7 @@
                                 infoHtml += '</div>';
                                 $('#hubtel-check-status-btn').parent().after(infoHtml);
                             }
-                            
+
                             // Update the last check content
                             if (result.data) {
                                 let contentHtml = '<div style="margin-top: 10px;">';
@@ -145,6 +150,11 @@
                         // Show technical details if available (for errors)
                         if (response.data && response.data.technical_details) {
                             technicalDetailsContainer.show();
+                            
+                            // Hide the "no details" message and show the actual content
+                            $('#hubtel-no-details').hide();
+                            requestDetails.show().prev('h4').show();
+                            responseDetails.show().prev('h4').show();
 
                             const reqDetails = response.data.technical_details.request;
                             let reqText = 'HTTP Method: ' + reqDetails.method + '\n';

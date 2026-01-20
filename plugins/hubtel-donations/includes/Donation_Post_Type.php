@@ -129,7 +129,7 @@ function hubtel_donation_details_callback($post)
     $hubtel_amount = get_post_meta($post->ID, 'hubtel_amount', true);
     $hubtel_charges = get_post_meta($post->ID, 'hubtel_charges', true);
     $hubtel_amount_after_charges = get_post_meta($post->ID, 'hubtel_amount_after_charges', true);
-    
+
     // Decode last check result if available
     $previous_check = null;
     if ($last_status_check_result) {
@@ -215,17 +215,17 @@ function hubtel_donation_details_callback($post)
     <?php if ($previous_check): ?>
     <div id="hubtel-last-check-info" style="margin-top: 20px; padding: 15px; background: #f0f8ff; border-left: 4px solid #0066cc; border-radius: 4px;">
         <h3 style="margin-top: 0; font-size: 14px; color: #0066cc;">
-            <span class="dashicons dashicons-info" style="margin-top: 2px;"></span> 
+            <span class="dashicons dashicons-info" style="margin-top: 2px;"></span>
             Last Status Check Results
         </h3>
-        
+
         <?php if ($previous_check['success'] && isset($previous_check['data'])): ?>
             <div style="margin-top: 10px;">
-                <p style="margin: 5px 0;"><strong>Status:</strong> 
-                    <span style="color: <?php 
-                        echo $previous_check['data']['status'] === 'Paid' ? '#28a745' : 
-                            ($previous_check['data']['status'] === 'Unpaid' ? '#ffc107' : '#6c757d'); 
-                    ?>;">
+                <p style="margin: 5px 0;"><strong>Status:</strong>
+                    <span style="color: <?php
+                        echo $previous_check['data']['status'] === 'Paid' ? '#28a745' :
+                            ($previous_check['data']['status'] === 'Unpaid' ? '#ffc107' : '#6c757d');
+            ?>;">
                         <?php echo esc_html($previous_check['data']['status']); ?>
                     </span>
                 </p>
@@ -251,23 +251,24 @@ function hubtel_donation_details_callback($post)
                 <p style="margin: 5px 0;"><strong>Message:</strong> <?php echo esc_html($previous_check['message'] ?? 'Unknown error'); ?></p>
             </div>
         <?php endif; ?>
-        
+
         <p style="margin: 10px 0 0 0; font-size: 12px; color: #666;">
             <em>Last checked: <?php echo esc_html($last_status_check); ?></em>
         </p>
     </div>
     <?php endif; ?>
 
-    <div id="hubtel-technical-details" style="margin-top: 20px; <?php echo $previous_check ? '' : 'display: none;'; ?>">
+    <div id="hubtel-technical-details" style="margin-top: 20px;">
         <button type="button" id="hubtel-toggle-technical" class="button" style="margin-bottom: 10px;">
             <span class="dashicons dashicons-visibility" style="margin-top: 3px;"></span>
             <span id="toggle-text">Show Technical Details</span>
         </button>
 
         <div id="hubtel-technical-content" style="display: none; background: #f5f5f5; padding: 15px; border: 1px solid #ddd; border-radius: 4px;">
+            <?php if ($previous_check && isset($previous_check['technical_details'])): ?>
             <h4 style="margin-top: 0;">Request Details</h4>
-            <pre id="hubtel-request-details" style="background: #fff; padding: 10px; overflow-x: auto; font-size: 12px;"><?php 
-                if ($previous_check && isset($previous_check['technical_details']['request'])) {
+            <pre id="hubtel-request-details" style="background: #fff; padding: 10px; overflow-x: auto; font-size: 12px;"><?php
+                if (isset($previous_check['technical_details']['request'])) {
                     $req = $previous_check['technical_details']['request'];
                     echo 'HTTP Method: ' . esc_html($req['method']) . "\n";
                     echo 'URL: ' . esc_html($req['url']) . "\n";
@@ -275,23 +276,35 @@ function hubtel_donation_details_callback($post)
                     echo "\nHeaders:\n";
                     echo 'Authorization: ' . esc_html($req['headers']['Authorization']);
                 }
-            ?></pre>
+    ?></pre>
 
             <h4>Response Details</h4>
-            <pre id="hubtel-response-details" style="background: #fff; padding: 10px; overflow-x: auto; font-size: 12px;"><?php 
-                if ($previous_check && isset($previous_check['technical_details']['response'])) {
-                    $res = $previous_check['technical_details']['response'];
-                    if (isset($res['error'])) {
-                        echo 'Error: ' . esc_html($res['error']) . "\n";
-                        echo 'Timestamp: ' . esc_html($res['timestamp']);
-                    } else {
-                        echo 'HTTP Status Code: ' . esc_html($res['status_code']) . "\n";
-                        echo 'Timestamp: ' . esc_html($res['timestamp']) . "\n\n";
-                        echo "Response Body:\n";
-                        echo esc_html(json_encode($res['body'], JSON_PRETTY_PRINT));
-                    }
-                }
-            ?></pre>
+            <pre id="hubtel-response-details" style="background: #fff; padding: 10px; overflow-x: auto; font-size: 12px;"><?php
+        if (isset($previous_check['technical_details']['response'])) {
+            $res = $previous_check['technical_details']['response'];
+            if (isset($res['error'])) {
+                echo 'Error: ' . esc_html($res['error']) . "\n";
+                echo 'Timestamp: ' . esc_html($res['timestamp']);
+            } else {
+                echo 'HTTP Status Code: ' . esc_html($res['status_code']) . "\n";
+                echo 'Timestamp: ' . esc_html($res['timestamp']) . "\n\n";
+                echo "Response Body:\n";
+                echo esc_html(json_encode($res['body'], JSON_PRETTY_PRINT));
+            }
+        }
+    ?></pre>
+            <?php else: ?>
+            <div id="hubtel-no-details" style="padding: 20px; text-align: center; color: #666;">
+                <span class="dashicons dashicons-info" style="font-size: 48px; color: #ddd; margin-bottom: 10px;"></span>
+                <p style="margin: 10px 0; font-size: 14px;"><strong>No technical details available yet.</strong></p>
+                <p style="margin: 0; font-size: 13px;">Click the <strong>"Check Transaction Status"</strong> button above to check the transaction status and view technical details.</p>
+            </div>
+            <h4 style="margin-top: 0; display: none;">Request Details</h4>
+            <pre id="hubtel-request-details" style="background: #fff; padding: 10px; overflow-x: auto; font-size: 12px; display: none;"></pre>
+
+            <h4 style="display: none;">Response Details</h4>
+            <pre id="hubtel-response-details" style="background: #fff; padding: 10px; overflow-x: auto; font-size: 12px; display: none;"></pre>
+            <?php endif; ?>
         </div>
     </div>
 
