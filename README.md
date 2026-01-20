@@ -1,286 +1,332 @@
-# Hubtel Donations - WordPress Plugin Development
+# Hubtel Donations - WordPress Plugin
 
-A focused WordPress plugin for NGOs in Ghana to accept donations via Hubtel payment gateway.
+A simple, focused WordPress plugin for NGOs in Ghana to accept donations via Hubtel payment gateway.
 
 ## 🚀 Current Version: 1.2.0
 
-### Latest Features
-- ✅ Transaction Status Check API (mandatory Hubtel requirement)
-- ✅ Callback Sample Capture for debugging
-- ✅ Admin UI for viewing callback payloads
-- ✅ Technical details toggler for API debugging
+### Latest Features (v1.2.0)
+- 📦 **Callback Sample Capture** - Log and view actual Hubtel callbacks
+- 👁️ **Admin Panel** - View captured callback payloads for debugging
+- 📝 **File Logging** - Persistent callback storage
 
-## 📁 Project Structure
+### Version 1.1.0
 
-```
-hubtel-donations-dev/
-├── docker-compose.yml           # Local WordPress development environment
-├── plugins/
-│   ├── index.php               # Directory protection
-│   └── hubtel-donations/       # Main plugin directory
-│       ├── hubtel-donations.php
-│       ├── includes/
-│       │   ├── Donation_Post_Type.php
-│       │   ├── Donation_Form.php
-│       │   ├── Hubtel_Service.php
-│       │   └── Donation_Callback.php
-│       ├── assets/
-│       │   ├── donation-form.js
-│       │   └── admin-donation-status.js
-│       ├── dist/               # Production builds
-│       │   └── hubtel-donations-1.2.0.zip
-│       ├── build.sh            # Build script
-│       ├── readme.txt          # WordPress.org format
-│       ├── README.md           # Developer docs
-│       └── CHANGELOG.md        # Version history
-```
+✨ **Transaction Status Check API** - Mandatory Hubtel requirement now implemented:
+- Check transaction status directly from admin donation detail pages
+- View technical details (API request/response) for debugging
+- Automatic status updates when callbacks are delayed or missed
+- Handles IP whitelisting errors gracefully
 
-## 🛠️ Development Setup
+## Features
 
-### Prerequisites
-- Docker & Docker Compose
-- Git
+- 🎯 **Single Purpose** - Built specifically for donations, not e-commerce
+- 💰 **Multiple Payment Methods** - Mobile Money, Cards, Wallets, GhQR
+- 📝 **Simple Integration** - Just add `[hubtel_donation_form]` shortcode
+- 🔔 **Email Notifications** - Automatic donor confirmations
+- 📊 **Admin Dashboard** - Track all donations with status
+- ✅ **Transaction Status Check** - Manual status verification from Hubtel API
+- 🔍 **Technical Details** - Debug API requests/responses
+- 🔒 **Secure** - WordPress Custom Post Types, no custom tables
+- 🌍 **Ghana-Focused** - Built for Ghanaian NGOs
 
-### Quick Start
+## Installation
+
+### From WordPress.org (Recommended)
+
+1. Log in to WordPress admin
+2. Go to Plugins → Add New
+3. Search for "Hubtel Donations"
+4. Click Install and Activate
+
+### Manual Installation
+
+1. Download the latest release
+2. Upload to `/wp-content/plugins/hubtel-donations/`
+3. Activate through WordPress admin
+
+### Development Installation
 
 ```bash
 # Clone the repository
-git clone <repository-url>
-cd hubtel-donations-dev
+git clone https://github.com/yourusername/hubtel-donations.git
+cd hubtel-donations
 
-# Start WordPress with Docker
+# Start development environment with Docker
+cd .docker
 docker-compose up -d
 
-# Access WordPress
-# URL: http://localhost:8080
-# Database: wp/wp/wp
+# Access WordPress at http://localhost:8080
+# The plugin is automatically mounted and ready to use
 ```
 
-### Working with the Plugin
+## Configuration
 
-The plugin is automatically mounted in the WordPress container:
+### 1. Get Hubtel API Credentials
+
+1. Log in to [Hubtel Unity Dashboard](https://unity.hubtel.com/)
+2. Navigate to **Sales → Settings → API Credentials**
+3. Copy your:
+   - **API ID** (username for authentication)
+   - **API Key** (password for authentication)
+   - **POS Sales ID** (Merchant Account Number)
+
+### 2. Configure Plugin Settings
+
+1. In WordPress admin, go to **Donations → Settings**
+2. Enter your credentials:
+   - **Hubtel API ID**: Your API ID from Hubtel
+   - **Hubtel API Key**: Your API Key from Hubtel
+   - **Hubtel Merchant Account Number**: Your POS Sales ID
+3. Click **Save Settings**
+
+### 3. Configure Webhook (Critical!)
+
+For automatic payment status updates, you **must** configure the webhook in Hubtel:
+
+1. In Hubtel dashboard, go to **Sales → Settings → Webhooks**
+2. Add your callback URL:
+   ```
+   https://yoursite.com/wp-json/hubtel/v1/callback
+   ```
+3. Save the configuration
+
+**Note:** Replace `yoursite.com` with your actual domain.
+
+## Usage
+
+### Display Donation Form
+
+Add the shortcode to any page, post, or widget:
+
+```
+[hubtel_donation_form]
+```
+
+**Compatible with:**
+- Classic Editor
+- Block Editor (Gutenberg)
+- Elementor
+- Any page builder that supports shortcodes
+
+### Donation Flow
+
+1. **Donor submits form** with name, email, and amount
+2. **Server validates** the submission
+3. **Payment initialized** with Hubtel
+4. **Donor redirected** to Hubtel checkout
+5. **Payment processed** via Mobile Money/Card/Wallet
+6. **Webhook callback** updates donation status
+7. **Email sent** to donor confirming payment
+8. **Admin can view** donation in WordPress dashboard
+
+## Development
+
+### Requirements
+
+- PHP 7.4 or higher
+- WordPress 5.8 or higher
+- Hubtel merchant account with "Receive Money Online" enabled
+
+### File Structure
+
+```
+hubtel-donations/
+├── hubtel-donations.php       # Main plugin file
+├── includes/
+│   ├── Donation_Post_Type.php # Custom post type registration
+│   ├── Donation_Form.php      # Shortcode and form handler
+│   ├── Hubtel_Service.php     # Hubtel API integration (includes status check)
+│   └── Donation_Callback.php  # Webhook/callback handler & AJAX status check
+├── assets/
+│   ├── donation-form.js       # Frontend JavaScript
+│   └── admin-donation-status.js # Admin status check functionality
+├── readme.txt                 # WordPress.org readme
+├── README.md                  # Developer documentation
+├── LICENSE.txt                # GPL v2+ license
+├── CHANGELOG.md               # Version history
+└── uninstall.php             # Cleanup on uninstall
+```
+
+### Local Development
+
+#### Using Docker
+
 ```bash
-# Plugin path in container
-/var/www/html/wp-content/plugins/hubtel-donations
+# Start WordPress with Docker Compose
+cd /path/to/hubtel-donations-dev
+docker-compose up -d
+
+# Access WordPress at http://localhost:8080
+# Mount plugins directory for live development
 ```
 
-Changes made to files are immediately reflected (no rebuild needed).
+#### Testing Webhooks Locally
 
-## 🔧 Configuration
-
-### 1. WordPress Setup
-1. Access http://localhost:8080
-2. Complete WordPress installation
-3. Activate "Hubtel Donations" plugin
-
-### 2. Hubtel API Credentials
-1. Get credentials from [Hubtel Unity Dashboard](https://unity.hubtel.com/)
-2. Navigate to: **Sales → Settings → API Credentials**
-3. In WordPress: **Donations → Settings**
-4. Enter:
-   - API ID
-   - API Key
-   - Merchant Account Number (POS Sales ID: `2032355`)
-
-### 3. Webhook Configuration
-
-**For Local Development:**
-Use a tunnel service to expose localhost:
+Use a tunneling service to expose localhost:
 
 ```bash
 # Using ngrok
 ngrok http 8080
 
-# Or using localtunnel
+# Using localtunnel
 npx localtunnel --port 8080
 ```
 
-Then configure webhook in Hubtel:
-- URL: `https://your-tunnel-url/wp-json/hubtel/v1/callback`
-
-**For Production:**
-- URL: `https://yoursite.com/wp-json/hubtel/v1/callback`
-- **Important:** Submit your production IP to Hubtel for whitelisting
-
-## 📦 Building for Production
-
-```bash
-cd plugins/hubtel-donations
-bash build.sh
+Update your Hubtel webhook URL to the tunnel URL:
+```
+https://abc123.ngrok.io/wp-json/hubtel/v1/callback
 ```
 
-Output: `dist/hubtel-donations-1.2.0.zip`
+### Testing
 
-## 🧪 Testing
+#### Manual Testing
 
-### Test Donation Flow
-1. Create a page with shortcode: `[hubtel_donation_form]`
-2. Fill donation form (minimum 1 GHS)
+1. Create a test page with `[hubtel_donation_form]`
+2. Submit a donation with test amount (1 GHS minimum)
 3. Complete payment on Hubtel checkout
-4. Check donation in admin: **Donations → All Donations**
+4. Verify donation appears in admin with correct status
 
-### Test Status Check
-1. Open any donation in admin
-2. Click "Check Transaction Status" button
-3. View technical details (request/response)
+#### Test Webhook Manually
 
-### View Callback Samples
-1. Navigate to: **Donations → Callback Samples**
-2. View captured callbacks
-3. Download log file or copy JSON
-
-## 📊 Database Structure
-
-### Custom Post Type
-- **Type:** `hubtel_donation`
-- **Supports:** title
-- **Public:** false (admin only)
-
-### Post Meta Fields
-```
-donor_name                    # Donor's name
-donor_email                   # Donor's email
-amount                        # Donation amount
-status                        # pending, paid, failed, refunded
-hubtel_reference             # Hubtel transaction ID
-hubtel_external_reference    # Network transaction ID (from telco)
-payment_method               # mobilemoney, card, wallet, etc.
-payment_date                 # Payment completion timestamp
-hubtel_amount                # Amount from Hubtel
-hubtel_charges               # Transaction charges
-hubtel_amount_after_charges  # Net amount
-last_status_check            # Last manual status check timestamp
-last_status_check_result     # Full API response (JSON)
+```bash
+curl -X POST https://yoursite.com/wp-json/hubtel/v1/callback \
+  -H "Content-Type: application/json" \
+  -d '{
+    "ResponseCode": "0000",
+    "Status": "Success",
+    "Data": {
+        "CheckoutId": "test123",
+        "ClientReference": "DON-1",
+        "Status": "Success",
+        "Amount": 1.00,
+        "Description": "Test payment"
+    }
+  }'
 ```
 
-### WordPress Options
-```
-hubtel_api_id                # API credentials
-hubtel_api_key
-hubtel_merchant_account
-hubtel_callback_samples      # Last 20 callbacks (array)
-```
+## Filters and Hooks
 
-## 🔌 API Endpoints
+### Available Filters
 
-### Public Endpoints
-
-**Donation Form Handler**
-```
-POST /wp-admin/admin-ajax.php?action=hubtel_process_donation
-```
-
-**Payment Callback** (Hubtel calls this)
-```
-POST /wp-json/hubtel/v1/callback
-```
-
-### Admin AJAX Endpoints
-
-**Transaction Status Check**
-```
-POST /wp-admin/admin-ajax.php?action=hubtel_check_transaction_status
-```
-
-## 📝 Version History
-
-### v1.2.0 (2026-01-20)
-- Added callback sample capture system
-- Admin panel for viewing callbacks
-- File logging to wp-content/uploads
-
-### v1.1.0 (2026-01-20)
-- Implemented Transaction Status Check API
-- Added admin UI with technical details toggler
-- Dynamic status updates without page reload
-
-### v1.0.0 (2026-01-19)
-- Initial release
-- Donation form with shortcode
-- Hubtel payment integration
-- Email notifications
-
-## 🐛 Debugging
-
-### Enable WordPress Debug Mode
-
-Edit `wp-config.php` (or use Docker env vars):
 ```php
-define('WP_DEBUG', true);
-define('WP_DEBUG_LOG', true);
-define('WP_DEBUG_DISPLAY', false);
+// Customize minimum donation amount
+add_filter('hubtel_donations_minimum_amount', function($amount) {
+    return 5.00; // Change minimum to 5 GHS
+});
+
+// Customize email subject
+add_filter('hubtel_donation_success_email_subject', function($subject) {
+    return 'Thank You for Your Generous Donation!';
+});
 ```
 
-View logs:
-- WordPress: `/wp-content/debug.log`
-- Hubtel Callbacks: `/wp-content/uploads/hubtel-callbacks.log`
+### Available Actions
 
-### Common Issues
+```php
+// Run custom code after successful payment
+add_action('hubtel_donation_payment_success', function($donation_id) {
+    // Your custom code
+}, 10, 1);
 
-**Callback not received:**
-- Verify webhook URL is configured in Hubtel
-- Check tunnel is running (local dev)
-- Verify IP is whitelisted (production)
-
-**Status check returns 403:**
-- IP not whitelisted by Hubtel
-- Contact Hubtel to whitelist your server IP
-
-**Database URL wrong:**
-```bash
-# Update WordPress URLs
-docker-compose exec db mysql -uwp -pwp wp -e \
-  "UPDATE wp_options SET option_value='http://localhost:8080' \
-   WHERE option_name IN ('siteurl', 'home');"
+// Run custom code after failed payment
+add_action('hubtel_donation_payment_failed', function($donation_id) {
+    // Your custom code
+}, 10, 1);
 ```
 
-## 📋 Git Workflow
+## API Endpoints
 
-```bash
-# Create feature branch
-git checkout -b feature/your-feature
+### Payment Callback
 
-# Make changes and commit
-git add .
-git commit -m "Description of changes"
+**Endpoint:** `/wp-json/hubtel/v1/callback`
+**Method:** POST
+**Public:** Yes (called by Hubtel)
 
-# Push to remote
-git push origin feature/your-feature
-
-# Merge to main after review
-git checkout main
-git merge feature/your-feature
-git push origin main
+**Request Body:**
+```json
+{
+  "ResponseCode": "0000",
+  "Status": "Success",
+  "Data": {
+    "CheckoutId": "abc123",
+    "ClientReference": "DON-123",
+    "Status": "Success",
+    "Amount": 100.00
+  }
+}
 ```
 
-## 🚀 Deployment
+## Troubleshooting
 
-### Manual Upload
-1. Download: `dist/hubtel-donations-1.2.0.zip`
-2. WordPress Admin: **Plugins → Add New → Upload**
-3. Activate plugin
-4. Configure settings
+### Donation Status Stays "Pending"
 
-### Via FTP/SFTP
-```bash
-# Upload entire plugin folder
-scp -r plugins/hubtel-donations/ user@server:/path/to/wp-content/plugins/
-```
+**Cause:** Webhook not configured or not reachable
 
-## 📞 Support & Resources
+**Solutions:**
+1. Verify webhook URL in Hubtel dashboard
+2. Check if URL is publicly accessible
+3. Review server firewall rules
+4. Check WordPress REST API is enabled
+5. Manually test callback endpoint
 
-- **Hubtel Documentation:** https://developers.hubtel.com
-- **WordPress Codex:** https://codex.wordpress.org
-- **Plugin Support:** Create an issue in this repository
+### Payment Fails with 401 Error
 
-## 📄 License
+**Cause:** Invalid API credentials
 
-GPL v2 or later
+**Solutions:**
+1. Verify API ID and API Key from Hubtel dashboard
+2. Ensure you're using "Receive Money" credentials (not SMS API)
+3. Check Merchant Account Number is correct
+4. Confirm "Receive Money Online" is enabled in Hubtel
 
-## 👨‍💻 Author
+### Form Not Displaying
 
-Maxwell Dadzie
+**Cause:** Shortcode not recognized
 
----
+**Solutions:**
+1. Verify plugin is activated
+2. Clear WordPress cache
+3. Check for JavaScript errors in browser console
+4. Ensure shortcode is typed correctly: `[hubtel_donation_form]`
 
-**Note:** This is a development repository. For production use, always use the built ZIP file from `dist/` directory.
+## Security
+
+- All user input is sanitized and validated
+- AJAX requests use WordPress nonces
+- API credentials stored securely in WordPress options
+- No sensitive data exposed in frontend
+- Follows WordPress coding standards
+- GPL v2+ licensed
+
+## Support
+
+- **Plugin Support:** [WordPress.org Forum](https://wordpress.org/support/plugin/hubtel-donations/)
+- **Bug Reports:** [GitHub Issues](https://github.com/yourusername/hubtel-donations/issues)
+- **Hubtel Docs:** [https://developers.hubtel.com](https://developers.hubtel.com)
+
+## Contributing
+
+Contributions are welcome! Please:
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Submit a pull request
+
+## License
+
+This plugin is licensed under GPL v2 or later.
+
+Copyright (C) 2026 Maxwell Dadzie
+
+This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
+
+## Credits
+
+- **Developer:** Maxwell Dadzie
+- **Payment Gateway:** [Hubtel](https://hubtel.com)
+- **Built for:** NGOs and charitable organizations in Ghana
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for version history.
