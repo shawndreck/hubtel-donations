@@ -112,7 +112,7 @@ function hubtel_handle_payment_callback($request)
     update_post_meta($donation_id, 'hubtel_external_reference', $data['externalTransactionId'] ?? '');
     update_post_meta($donation_id, 'payment_method', $data['paymentMethod'] ?? '');
     update_post_meta($donation_id, 'payment_date', current_time('mysql'));
-    
+
     // Store additional transaction details for status checks
     if (isset($data['amount'])) {
         update_post_meta($donation_id, 'hubtel_amount', $data['amount']);
@@ -300,7 +300,7 @@ function hubtel_ajax_check_transaction_status()
 
     // Initialize Hubtel service
     $hubtel = new Hubtel_Service();
-    
+
     // Check transaction status
     $result = $hubtel->checkTransactionStatus(
         $client_reference,
@@ -311,22 +311,22 @@ function hubtel_ajax_check_transaction_status()
     // If successful, update donation meta with latest status
     if ($result['success'] && isset($result['data'])) {
         $data = $result['data'];
-        
+
         // Map Hubtel status to our status
         $status_map = [
             'Paid' => 'paid',
             'Unpaid' => 'pending',
             'Refunded' => 'refunded',
         ];
-        
+
         $new_status = $status_map[$data['status']] ?? 'pending';
         $old_status = get_post_meta($donation_id, 'status', true);
-        
+
         // Update status if changed
         if ($new_status !== $old_status) {
             update_post_meta($donation_id, 'status', $new_status);
         }
-        
+
         // Update transaction details
         if (isset($data['transactionId'])) {
             update_post_meta($donation_id, 'hubtel_reference', $data['transactionId']);
@@ -346,7 +346,7 @@ function hubtel_ajax_check_transaction_status()
         if (isset($data['amountAfterCharges'])) {
             update_post_meta($donation_id, 'hubtel_amount_after_charges', $data['amountAfterCharges']);
         }
-        
+
         // Store the last status check
         update_post_meta($donation_id, 'last_status_check', current_time('mysql'));
         update_post_meta($donation_id, 'last_status_check_result', json_encode($result));

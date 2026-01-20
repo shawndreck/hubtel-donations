@@ -124,7 +124,7 @@ final class Hubtel_Service
 
     /**
      * Check transaction status from Hubtel
-     * 
+     *
      * @param string $clientReference The client reference (e.g., DON-123)
      * @param string $hubtelTransactionId Optional Hubtel transaction ID
      * @param string $networkTransactionId Optional network transaction ID
@@ -145,7 +145,7 @@ final class Hubtel_Service
 
         // Build API URL with POS Sales ID
         $baseUrl = 'https://api-txnstatus.hubtel.com/transactions/' . $this->merchantAccount . '/status';
-        
+
         // Build query parameters
         $queryParams = [];
         if (!empty($clientReference)) {

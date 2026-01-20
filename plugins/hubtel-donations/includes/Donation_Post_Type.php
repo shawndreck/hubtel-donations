@@ -125,10 +125,17 @@ function hubtel_donation_details_callback($post)
     $payment_method = get_post_meta($post->ID, 'payment_method', true);
     $payment_date = get_post_meta($post->ID, 'payment_date', true);
     $last_status_check = get_post_meta($post->ID, 'last_status_check', true);
+    $last_status_check_result = get_post_meta($post->ID, 'last_status_check_result', true);
     $hubtel_amount = get_post_meta($post->ID, 'hubtel_amount', true);
     $hubtel_charges = get_post_meta($post->ID, 'hubtel_charges', true);
     $hubtel_amount_after_charges = get_post_meta($post->ID, 'hubtel_amount_after_charges', true);
-?>
+    
+    // Decode last check result if available
+    $previous_check = null;
+    if ($last_status_check_result) {
+        $previous_check = json_decode($last_status_check_result, true);
+    }
+    ?>
     <table class="form-table">
         <tr>
             <th><strong>Donor Name:</strong></th>
@@ -145,9 +152,9 @@ function hubtel_donation_details_callback($post)
         <tr>
             <th><strong>Status:</strong></th>
             <td>
-                <span id="donation-status-display" style="font-weight: bold; color: <?php 
-                    echo $status === 'paid' ? '#28a745' : ($status === 'pending' ? '#ffc107' : '#dc3545'); 
-                ?>;">
+                <span id="donation-status-display" style="font-weight: bold; color: <?php
+                        echo $status === 'paid' ? '#28a745' : ($status === 'pending' ? '#ffc107' : '#dc3545');
+    ?>;">
                     <?php echo esc_html(ucfirst($status)); ?>
                 </span>
             </td>
@@ -197,7 +204,7 @@ function hubtel_donation_details_callback($post)
         </tr>
         <?php endif; ?>
     </table>
-    
+
     <div style="margin-top: 20px;">
         <button type="button" id="hubtel-check-status-btn" class="button button-primary" data-donation-id="<?php echo esc_attr($post->ID); ?>">
             <span class="dashicons dashicons-update" style="margin-top: 3px;"></span> Check Transaction Status
@@ -205,23 +212,91 @@ function hubtel_donation_details_callback($post)
         <span id="hubtel-status-message" style="margin-left: 10px; font-weight: bold;"></span>
     </div>
 
-    <div id="hubtel-technical-details" style="margin-top: 20px; display: none;">
+    <?php if ($previous_check): ?>
+    <div id="hubtel-last-check-info" style="margin-top: 20px; padding: 15px; background: #f0f8ff; border-left: 4px solid #0066cc; border-radius: 4px;">
+        <h3 style="margin-top: 0; font-size: 14px; color: #0066cc;">
+            <span class="dashicons dashicons-info" style="margin-top: 2px;"></span> 
+            Last Status Check Results
+        </h3>
+        
+        <?php if ($previous_check['success'] && isset($previous_check['data'])): ?>
+            <div style="margin-top: 10px;">
+                <p style="margin: 5px 0;"><strong>Status:</strong> 
+                    <span style="color: <?php 
+                        echo $previous_check['data']['status'] === 'Paid' ? '#28a745' : 
+                            ($previous_check['data']['status'] === 'Unpaid' ? '#ffc107' : '#6c757d'); 
+                    ?>;">
+                        <?php echo esc_html($previous_check['data']['status']); ?>
+                    </span>
+                </p>
+                <?php if (isset($previous_check['data']['amount'])): ?>
+                <p style="margin: 5px 0;"><strong>Amount:</strong> GHS <?php echo number_format((float)$previous_check['data']['amount'], 2); ?></p>
+                <?php endif; ?>
+                <?php if (isset($previous_check['data']['charges'])): ?>
+                <p style="margin: 5px 0;"><strong>Charges:</strong> GHS <?php echo number_format((float)$previous_check['data']['charges'], 2); ?></p>
+                <?php endif; ?>
+                <?php if (isset($previous_check['data']['amountAfterCharges'])): ?>
+                <p style="margin: 5px 0;"><strong>Amount After Charges:</strong> GHS <?php echo number_format((float)$previous_check['data']['amountAfterCharges'], 2); ?></p>
+                <?php endif; ?>
+                <?php if (isset($previous_check['data']['paymentMethod'])): ?>
+                <p style="margin: 5px 0;"><strong>Payment Method:</strong> <?php echo esc_html($previous_check['data']['paymentMethod']); ?></p>
+                <?php endif; ?>
+                <?php if (isset($previous_check['data']['date'])): ?>
+                <p style="margin: 5px 0;"><strong>Transaction Date:</strong> <?php echo esc_html($previous_check['data']['date']); ?></p>
+                <?php endif; ?>
+            </div>
+        <?php else: ?>
+            <div style="margin-top: 10px; color: #dc3545;">
+                <p style="margin: 5px 0;"><strong>Status:</strong> Failed</p>
+                <p style="margin: 5px 0;"><strong>Message:</strong> <?php echo esc_html($previous_check['message'] ?? 'Unknown error'); ?></p>
+            </div>
+        <?php endif; ?>
+        
+        <p style="margin: 10px 0 0 0; font-size: 12px; color: #666;">
+            <em>Last checked: <?php echo esc_html($last_status_check); ?></em>
+        </p>
+    </div>
+    <?php endif; ?>
+
+    <div id="hubtel-technical-details" style="margin-top: 20px; <?php echo $previous_check ? '' : 'display: none;'; ?>">
         <button type="button" id="hubtel-toggle-technical" class="button" style="margin-bottom: 10px;">
-            <span class="dashicons dashicons-visibility" style="margin-top: 3px;"></span> 
+            <span class="dashicons dashicons-visibility" style="margin-top: 3px;"></span>
             <span id="toggle-text">Show Technical Details</span>
         </button>
-        
+
         <div id="hubtel-technical-content" style="display: none; background: #f5f5f5; padding: 15px; border: 1px solid #ddd; border-radius: 4px;">
             <h4 style="margin-top: 0;">Request Details</h4>
-            <pre id="hubtel-request-details" style="background: #fff; padding: 10px; overflow-x: auto; font-size: 12px;"></pre>
-            
+            <pre id="hubtel-request-details" style="background: #fff; padding: 10px; overflow-x: auto; font-size: 12px;"><?php 
+                if ($previous_check && isset($previous_check['technical_details']['request'])) {
+                    $req = $previous_check['technical_details']['request'];
+                    echo 'HTTP Method: ' . esc_html($req['method']) . "\n";
+                    echo 'URL: ' . esc_html($req['url']) . "\n";
+                    echo 'Timestamp: ' . esc_html($req['timestamp']) . "\n";
+                    echo "\nHeaders:\n";
+                    echo 'Authorization: ' . esc_html($req['headers']['Authorization']);
+                }
+            ?></pre>
+
             <h4>Response Details</h4>
-            <pre id="hubtel-response-details" style="background: #fff; padding: 10px; overflow-x: auto; font-size: 12px;"></pre>
+            <pre id="hubtel-response-details" style="background: #fff; padding: 10px; overflow-x: auto; font-size: 12px;"><?php 
+                if ($previous_check && isset($previous_check['technical_details']['response'])) {
+                    $res = $previous_check['technical_details']['response'];
+                    if (isset($res['error'])) {
+                        echo 'Error: ' . esc_html($res['error']) . "\n";
+                        echo 'Timestamp: ' . esc_html($res['timestamp']);
+                    } else {
+                        echo 'HTTP Status Code: ' . esc_html($res['status_code']) . "\n";
+                        echo 'Timestamp: ' . esc_html($res['timestamp']) . "\n\n";
+                        echo "Response Body:\n";
+                        echo esc_html(json_encode($res['body'], JSON_PRETTY_PRINT));
+                    }
+                }
+            ?></pre>
         </div>
     </div>
 
     <p style="margin-top: 20px;"><em>Donations are read-only and cannot be edited manually.</em></p>
-    
+
     <style>
         #hubtel-status-message.success { color: #28a745; }
         #hubtel-status-message.error { color: #dc3545; }
