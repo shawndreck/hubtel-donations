@@ -99,12 +99,45 @@
                             resText += 'Response Body:\n';
                             resText += JSON.stringify(resDetails.body, null, 2);
                             responseDetails.text(resText);
+                            
+                            // Update the last check info box if it exists, or create it
+                            const lastCheckInfo = $('#hubtel-last-check-info');
+                            if (lastCheckInfo.length === 0 && result.data) {
+                                // Create the info box
+                                let infoHtml = '<div id="hubtel-last-check-info" style="margin-top: 20px; padding: 15px; background: #f0f8ff; border-left: 4px solid #0066cc; border-radius: 4px;">';
+                                infoHtml += '<h3 style="margin-top: 0; font-size: 14px; color: #0066cc;"><span class="dashicons dashicons-info" style="margin-top: 2px;"></span> Last Status Check Results</h3>';
+                                infoHtml += '<div id="last-check-content"></div>';
+                                infoHtml += '<p style="margin: 10px 0 0 0; font-size: 12px; color: #666;"><em>Last checked: <span id="last-check-time"></span></em></p>';
+                                infoHtml += '</div>';
+                                $('#hubtel-check-status-btn').parent().after(infoHtml);
+                            }
+                            
+                            // Update the last check content
+                            if (result.data) {
+                                let contentHtml = '<div style="margin-top: 10px;">';
+                                contentHtml += '<p style="margin: 5px 0;"><strong>Status:</strong> <span style="color: ';
+                                contentHtml += result.data.status === 'Paid' ? '#28a745' : (result.data.status === 'Unpaid' ? '#ffc107' : '#6c757d');
+                                contentHtml += ';">' + result.data.status + '</span></p>';
+                                if (result.data.amount) {
+                                    contentHtml += '<p style="margin: 5px 0;"><strong>Amount:</strong> GHS ' + parseFloat(result.data.amount).toFixed(2) + '</p>';
+                                }
+                                if (result.data.charges) {
+                                    contentHtml += '<p style="margin: 5px 0;"><strong>Charges:</strong> GHS ' + parseFloat(result.data.charges).toFixed(2) + '</p>';
+                                }
+                                if (result.data.amountAfterCharges) {
+                                    contentHtml += '<p style="margin: 5px 0;"><strong>Amount After Charges:</strong> GHS ' + parseFloat(result.data.amountAfterCharges).toFixed(2) + '</p>';
+                                }
+                                if (result.data.paymentMethod) {
+                                    contentHtml += '<p style="margin: 5px 0;"><strong>Payment Method:</strong> ' + result.data.paymentMethod + '</p>';
+                                }
+                                if (result.data.date) {
+                                    contentHtml += '<p style="margin: 5px 0;"><strong>Transaction Date:</strong> ' + result.data.date + '</p>';
+                                }
+                                contentHtml += '</div>';
+                                $('#last-check-content').html(contentHtml);
+                                $('#last-check-time').text(new Date().toLocaleString());
+                            }
                         }
-
-                        // Reload page after 3 seconds to show updated data
-                        setTimeout(function() {
-                            location.reload();
-                        }, 3000);
 
                     } else {
                         statusMessage.addClass('error').text('Error: ' + (response.data.message || 'Unknown error'));
@@ -132,11 +165,6 @@
                                 resText += resDetails.raw_body || JSON.stringify(resDetails.body, null, 2);
                             }
                             responseDetails.text(resText);
-                            
-                            // Reload after 5 seconds even on error to persist the data
-                            setTimeout(function() {
-                                location.reload();
-                            }, 5000);
                         }
                     }
                 },
