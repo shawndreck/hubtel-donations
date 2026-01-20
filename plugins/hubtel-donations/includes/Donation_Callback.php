@@ -28,7 +28,7 @@ function hubtel_handle_payment_callback($request)
 
     // Log the callback for debugging
     error_log('Hubtel Callback: ' . print_r($body, true));
-    
+
     // Store callback for admin viewing and Hubtel team sample
     hubtel_store_callback_sample($body, $raw_body, $headers);
 
@@ -368,7 +368,7 @@ function hubtel_store_callback_sample($body, $raw_body, $headers)
 {
     $upload_dir = wp_upload_dir();
     $log_file = $upload_dir['basedir'] . '/hubtel-callbacks.log';
-    
+
     // Prepare callback entry
     $callback_entry = [
         'timestamp' => current_time('mysql'),
@@ -379,7 +379,7 @@ function hubtel_store_callback_sample($body, $raw_body, $headers)
         'ip_address' => $_SERVER['REMOTE_ADDR'] ?? 'unknown',
         'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'unknown',
     ];
-    
+
     // Write to log file
     $log_entry = "=== Hubtel Callback Received ===" . PHP_EOL;
     $log_entry .= "Timestamp: " . $callback_entry['date_formatted'] . PHP_EOL;
@@ -388,18 +388,18 @@ function hubtel_store_callback_sample($body, $raw_body, $headers)
     $log_entry .= "Parsed Data: " . json_encode($body, JSON_PRETTY_PRINT) . PHP_EOL;
     $log_entry .= "Headers: " . json_encode($headers, JSON_PRETTY_PRINT) . PHP_EOL;
     $log_entry .= str_repeat("=", 50) . PHP_EOL . PHP_EOL;
-    
+
     file_put_contents($log_file, $log_entry, FILE_APPEND);
-    
+
     // Store in database (keep last 20 callbacks)
     $stored_callbacks = get_option('hubtel_callback_samples', []);
-    
+
     // Add new callback to beginning
     array_unshift($stored_callbacks, $callback_entry);
-    
+
     // Keep only last 20
     $stored_callbacks = array_slice($stored_callbacks, 0, 20);
-    
+
     update_option('hubtel_callback_samples', $stored_callbacks);
 }
 
@@ -428,7 +428,7 @@ function hubtel_callback_samples_page()
     if (!current_user_can('manage_options')) {
         return;
     }
-    
+
     $callbacks = get_option('hubtel_callback_samples', []);
     $upload_dir = wp_upload_dir();
     $log_file = $upload_dir['basedir'] . '/hubtel-callbacks.log';
@@ -436,11 +436,11 @@ function hubtel_callback_samples_page()
     ?>
     <div class="wrap">
         <h1>Hubtel Callback Samples</h1>
-        
+
         <div class="notice notice-info">
             <p><strong>For Hubtel Team:</strong> These are the actual callback payloads received from Hubtel's API.</p>
             <p>
-                <strong>Log File:</strong> 
+                <strong>Log File:</strong>
                 <?php if (file_exists($log_file)): ?>
                     <a href="<?php echo esc_url($log_url); ?>" target="_blank" class="button">Download Log File</a>
                     <code><?php echo esc_html($log_file); ?></code>
@@ -449,30 +449,30 @@ function hubtel_callback_samples_page()
                 <?php endif; ?>
             </p>
         </div>
-        
+
         <?php if (empty($callbacks)): ?>
             <div class="notice notice-warning">
                 <p>No callbacks received yet. Callbacks will appear here when Hubtel sends payment notifications.</p>
             </div>
         <?php else: ?>
             <p>Showing last <?php echo count($callbacks); ?> callbacks (most recent first):</p>
-            
+
             <?php foreach ($callbacks as $index => $callback): ?>
                 <div class="card" style="margin-bottom: 20px;">
                     <h2 style="margin-top: 0;">
-                        Callback #<?php echo ($index + 1); ?> 
+                        Callback #<?php echo($index + 1); ?>
                         <small style="color: #666; font-weight: normal;">
                             - <?php echo esc_html($callback['date_formatted']); ?>
                         </small>
                     </h2>
-                    
+
                     <p>
                         <strong>IP Address:</strong> <?php echo esc_html($callback['ip_address']); ?><br>
                         <strong>Client Reference:</strong> <?php echo esc_html($callback['body_parsed']['Data']['ClientReference'] ?? 'N/A'); ?><br>
                         <strong>Status:</strong> <?php echo esc_html($callback['body_parsed']['Data']['Status'] ?? 'N/A'); ?><br>
                         <strong>Response Code:</strong> <?php echo esc_html($callback['body_parsed']['ResponseCode'] ?? 'N/A'); ?>
                     </p>
-                    
+
                     <details style="margin-top: 10px;">
                         <summary style="cursor: pointer; font-weight: bold; padding: 10px; background: #f0f0f0; border-radius: 4px;">
                             Show Full Payload (JSON)
@@ -482,7 +482,7 @@ function hubtel_callback_samples_page()
                                 Copy JSON
                             </button>
                             <pre id="callback-json-<?php echo $index; ?>" style="background: #f5f5f5; padding: 15px; overflow-x: auto; border: 1px solid #ddd; border-radius: 4px; margin-top: 10px;"><?php echo esc_html(json_encode($callback['body_parsed'], JSON_PRETTY_PRINT)); ?></pre>
-                            
+
                             <script>
                             function copyToClipboard<?php echo $index; ?>() {
                                 var text = document.getElementById('callback-json-<?php echo $index; ?>').textContent;
@@ -493,14 +493,14 @@ function hubtel_callback_samples_page()
                             </script>
                         </div>
                     </details>
-                    
+
                     <details style="margin-top: 10px;">
                         <summary style="cursor: pointer; font-weight: bold; padding: 10px; background: #f0f0f0; border-radius: 4px;">
                             Show Raw Body
                         </summary>
                         <pre style="background: #f5f5f5; padding: 15px; overflow-x: auto; border: 1px solid #ddd; border-radius: 4px; margin-top: 10px;"><?php echo esc_html($callback['body_raw']); ?></pre>
                     </details>
-                    
+
                     <details style="margin-top: 10px;">
                         <summary style="cursor: pointer; font-weight: bold; padding: 10px; background: #f0f0f0; border-radius: 4px;">
                             Show Headers
@@ -509,7 +509,7 @@ function hubtel_callback_samples_page()
                     </details>
                 </div>
             <?php endforeach; ?>
-            
+
             <form method="post" onsubmit="return confirm('Are you sure you want to clear all callback samples?');">
                 <?php wp_nonce_field('hubtel_clear_callbacks', 'hubtel_clear_nonce'); ?>
                 <button type="submit" name="clear_callbacks" class="button button-secondary">Clear All Callback Samples</button>
@@ -517,7 +517,7 @@ function hubtel_callback_samples_page()
         <?php endif; ?>
     </div>
     <?php
-    
+
     // Handle clear action
     if (isset($_POST['clear_callbacks']) && check_admin_referer('hubtel_clear_callbacks', 'hubtel_clear_nonce')) {
         delete_option('hubtel_callback_samples');

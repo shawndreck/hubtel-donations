@@ -46,6 +46,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Developer documentation
 - License file (GPL v2+)
 
+## [1.2.0] - 2026-01-20
+
+### Added
+- **Callback Sample Capture** - Automatically log all Hubtel callbacks for debugging and Hubtel team support
+- Admin panel to view captured callback samples (Donations → Callback Samples)
+- File logging to `wp-content/uploads/hubtel-callbacks.log` with complete payload details
+- Database storage of last 20 callbacks with full metadata
+- Copy-to-clipboard functionality for easy sharing of callback JSON
+- Download log file button for sending to Hubtel support team
+- Expandable sections showing full JSON, raw body, and headers
+- IP address and timestamp tracking for each callback
+- Clear all samples button for data cleanup
+
+### Changed
+- Enhanced callback handler to capture and store complete request details
+- Added raw body and headers capture alongside parsed JSON data
+
 ## [1.1.0] - 2026-01-20
 
 ### Added

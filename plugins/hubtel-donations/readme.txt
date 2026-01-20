@@ -4,7 +4,7 @@ Tags: donations, hubtel, payment gateway, ghana, mobile money
 Requires at least: 5.8
 Tested up to: 6.4
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -137,6 +137,16 @@ You can manually check payment status in your Hubtel dashboard. The plugin also 
 
 == Changelog ==
 
+= 1.2.0 - 2026-01-20 =
+* Added: Callback sample capture for debugging and Hubtel team support
+* Added: Admin panel to view last 20 callback samples (Donations → Callback Samples)
+* Added: Automatic logging to file (wp-content/uploads/hubtel-callbacks.log)
+* Added: Copy-to-clipboard functionality for callback JSON
+* Added: Download log file button for easy sharing with Hubtel support
+* Added: Expandable sections for full JSON, raw body, and headers
+* Added: IP address and timestamp tracking
+* Changed: Enhanced callback handler to capture complete request details
+
 = 1.1.0 - 2026-01-20 =
 * Added: Transaction Status Check API integration (mandatory Hubtel requirement)
 * Added: "Check Transaction Status" button on donation detail pages in admin
@@ -160,6 +170,9 @@ You can manually check payment status in your Hubtel dashboard. The plugin also 
 * Support for all Hubtel payment methods
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Adds callback sample capture for easier debugging and support. View and download actual Hubtel callback payloads from admin panel.
 
 = 1.1.0 =
 Important update: Adds mandatory Transaction Status Check API to verify payment status when callbacks fail. Includes admin UI improvements for better transaction monitoring.
