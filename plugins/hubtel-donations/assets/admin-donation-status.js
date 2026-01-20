@@ -82,7 +82,7 @@
                         // Show technical details section
                         if (result.technical_details) {
                             technicalDetailsContainer.show();
-                            
+
                             // Hide the "no details" message and show the actual content
                             $('#hubtel-no-details').hide();
                             requestDetails.show().prev('h4').show();
@@ -150,7 +150,7 @@
                         // Show technical details if available (for errors)
                         if (response.data && response.data.technical_details) {
                             technicalDetailsContainer.show();
-                            
+
                             // Hide the "no details" message and show the actual content
                             $('#hubtel-no-details').hide();
                             requestDetails.show().prev('h4').show();

@@ -46,6 +46,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Developer documentation
 - License file (GPL v2+)
 
+## [1.1.0] - 2026-01-20
+
+### Added
+- **Transaction Status Check API** - Mandatory implementation to check transaction status when callbacks are not received
+- Admin "Check Transaction Status" button on donation detail pages
+- Real-time status checking from Hubtel's Transaction Status API
+- Technical details toggler showing request/response information for debugging
+- Automatic status updates when checking reveals different status
+- Storage of transaction details (external transaction ID, payment method, charges, amount after charges)
+- Pre-populated technical details from last status check
+- Helpful message when no technical details are available yet
+- Support for clientReference, hubtelTransactionId, and networkTransactionId parameters
+- Handling of IP whitelisting errors (403 responses)
+- Admin JavaScript for dynamic status checking without page reload
+
+### Changed
+- Enhanced callback handler to store additional transaction metadata
+- Improved donation detail page UI with color-coded status display
+- Technical details section now always visible with toggle functionality
+- Status check results persist in database (overwrites previous to prevent bloat)
+
+### Fixed
+- Technical details toggler remains functional after status checks
+- No automatic page reload - updates happen dynamically
+- Proper error handling for non-whitelisted IP addresses
+
+### Documentation
+- Updated README with Transaction Status Check feature
+- Added notes about IP whitelisting requirements
+- Documented POS Sales ID usage in status check API
+
 ## [Unreleased]
 
 ### Planned Features

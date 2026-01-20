@@ -276,22 +276,22 @@ function hubtel_donation_details_callback($post)
                     echo "\nHeaders:\n";
                     echo 'Authorization: ' . esc_html($req['headers']['Authorization']);
                 }
-    ?></pre>
+                ?></pre>
 
             <h4>Response Details</h4>
             <pre id="hubtel-response-details" style="background: #fff; padding: 10px; overflow-x: auto; font-size: 12px;"><?php
-        if (isset($previous_check['technical_details']['response'])) {
-            $res = $previous_check['technical_details']['response'];
-            if (isset($res['error'])) {
-                echo 'Error: ' . esc_html($res['error']) . "\n";
-                echo 'Timestamp: ' . esc_html($res['timestamp']);
-            } else {
-                echo 'HTTP Status Code: ' . esc_html($res['status_code']) . "\n";
-                echo 'Timestamp: ' . esc_html($res['timestamp']) . "\n\n";
-                echo "Response Body:\n";
-                echo esc_html(json_encode($res['body'], JSON_PRETTY_PRINT));
-            }
-        }
+                    if (isset($previous_check['technical_details']['response'])) {
+                        $res = $previous_check['technical_details']['response'];
+                        if (isset($res['error'])) {
+                            echo 'Error: ' . esc_html($res['error']) . "\n";
+                            echo 'Timestamp: ' . esc_html($res['timestamp']);
+                        } else {
+                            echo 'HTTP Status Code: ' . esc_html($res['status_code']) . "\n";
+                            echo 'Timestamp: ' . esc_html($res['timestamp']) . "\n\n";
+                            echo "Response Body:\n";
+                            echo esc_html(json_encode($res['body'], JSON_PRETTY_PRINT));
+                        }
+                    }
     ?></pre>
             <?php else: ?>
             <div id="hubtel-no-details" style="padding: 20px; text-align: center; color: #666;">

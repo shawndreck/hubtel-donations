@@ -2,6 +2,14 @@
 
 A simple, focused WordPress plugin for NGOs in Ghana to accept donations via Hubtel payment gateway.
 
+## Version 1.1.0 - New Features
+
+✨ **Transaction Status Check API** - Mandatory Hubtel requirement now implemented:
+- Check transaction status directly from admin donation detail pages
+- View technical details (API request/response) for debugging
+- Automatic status updates when callbacks are delayed or missed
+- Handles IP whitelisting errors gracefully
+
 ## Features
 
 - 🎯 **Single Purpose** - Built specifically for donations, not e-commerce
@@ -9,6 +17,8 @@ A simple, focused WordPress plugin for NGOs in Ghana to accept donations via Hub
 - 📝 **Simple Integration** - Just add `[hubtel_donation_form]` shortcode
 - 🔔 **Email Notifications** - Automatic donor confirmations
 - 📊 **Admin Dashboard** - Track all donations with status
+- ✅ **Transaction Status Check** - Manual status verification from Hubtel API
+- 🔍 **Technical Details** - Debug API requests/responses
 - 🔒 **Secure** - WordPress Custom Post Types, no custom tables
 - 🌍 **Ghana-Focused** - Built for Ghanaian NGOs
 
@@ -114,10 +124,11 @@ hubtel-donations/
 ├── includes/
 │   ├── Donation_Post_Type.php # Custom post type registration
 │   ├── Donation_Form.php      # Shortcode and form handler
-│   ├── Hubtel_Service.php     # Hubtel API integration
-│   └── Donation_Callback.php  # Webhook/callback handler
+│   ├── Hubtel_Service.php     # Hubtel API integration (includes status check)
+│   └── Donation_Callback.php  # Webhook/callback handler & AJAX status check
 ├── assets/
-│   └── donation-form.js       # Frontend JavaScript
+│   ├── donation-form.js       # Frontend JavaScript
+│   └── admin-donation-status.js # Admin status check functionality
 ├── readme.txt                 # WordPress.org readme
 ├── README.md                  # Developer documentation
 ├── LICENSE.txt                # GPL v2+ license

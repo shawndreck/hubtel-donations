@@ -4,7 +4,7 @@ Tags: donations, hubtel, payment gateway, ghana, mobile money
 Requires at least: 5.8
 Tested up to: 6.4
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -137,6 +137,18 @@ You can manually check payment status in your Hubtel dashboard. The plugin also 
 
 == Changelog ==
 
+= 1.1.0 - 2026-01-20 =
+* Added: Transaction Status Check API integration (mandatory Hubtel requirement)
+* Added: "Check Transaction Status" button on donation detail pages in admin
+* Added: Technical details toggler showing API request/response for debugging
+* Added: Automatic status updates when manual check reveals different status
+* Added: Storage of additional transaction metadata (external transaction ID, charges, payment method)
+* Added: Pre-populated technical details from last status check
+* Changed: Enhanced donation detail page UI with color-coded status indicators
+* Changed: Technical details section now always visible with helpful messaging
+* Fixed: Technical details toggler remains functional after status checks
+* Fixed: Dynamic updates without page reload
+
 = 1.0.0 - 2026-01-19 =
 * Initial release
 * Donation form shortcode
@@ -148,6 +160,9 @@ You can manually check payment status in your Hubtel dashboard. The plugin also 
 * Support for all Hubtel payment methods
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Important update: Adds mandatory Transaction Status Check API to verify payment status when callbacks fail. Includes admin UI improvements for better transaction monitoring.
 
 = 1.0.0 =
 Initial release of Hubtel Donations plugin.

@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Hubtel Donations
  * Description: A plugin to facilitate donations via Hubtel payment gateway for NGOs.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: Maxwell Dadzie
  * License: GPL2+
  * License URI: https://www.gnu.org/licenses/gpl-2.0.txt
@@ -13,7 +13,7 @@ defined('ABSPATH') or die('No script kiddies please!');
 // Define plugin path constant (used later)
 define('HUBTEL_DONATIONS_PATH', plugin_dir_path(__FILE__));
 define('HUBTEL_DONATIONS_URL', plugin_dir_url(__FILE__));
-define('HUBTEL_DONATIONS_VERSION', '1.0.0');
+define('HUBTEL_DONATIONS_VERSION', '1.1.0');
 
 //Load required files in order
 require_once HUBTEL_DONATIONS_PATH . 'includes/Donation_Post_Type.php';
